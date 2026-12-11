@@ -34,7 +34,7 @@ On any contract validation failure, no command launches. On interruption or engi
 
 | Assignment | Scope and acceptance gate |
 |---|---|
-| **ET-001** | Strict JSON parser/schema, path validation, Linux runner, exact exit handling and bounded timeout/output/cleanup. Unit tests for schema and runner plus subprocess CLI integration fixtures. Independent review before ET-002. |
+| **ET-001** | Strict JSON parser/schema, path validation, Linux runner, exact exit handling and bounded timeout/output/cleanup. Permanent unit and actual subprocess integration tests. No CLI, assertion evaluation or evidence orchestration. Independent review before ET-002. |
 | **ET-002** | Stream assertions, check/requirement/run aggregation, evidence format and atomic publication, `validate`/`verify`/`report`. Full unit and actual CLI integration tests; reviewer inspects evidence from synthetic runs. |
 | **ET-003** | Repository integrity: initial/final inventories, protected artifact hashes, dirty and untracked/ignored state, hygiene and verification-generated changes. Do not reset, restore or auto-clean. |
 | **ET-004** | Assignment lifecycle: preflight/final gates, explicit prerequisites, manual owner review, approved waivers, dependencies and generated lifecycle reports. |
@@ -46,7 +46,14 @@ Each assignment must state authorized files, immutable inputs, exact verificatio
 
 ## ET-001/002 verification strategy
 
-Use temporary synthetic fixture directories and child programs under explicit timeouts. Keep fixture behavior deterministic; capture stdout/stderr separately; assert actual process exit status as well as result files. Unit tests verify parser, schema, path, assertion and aggregation logic. Actual CLI subprocess tests verify command syntax, exit codes, no-launch behavior, evidence publication and historical report semantics. Passing helper-function tests is not a substitute for CLI evidence.
+Use temporary synthetic fixture directories and child programs under explicit
+timeouts. Keep fixture behavior deterministic; capture stdout/stderr separately;
+assert actual process state and exit outcomes as appropriate. ET-001 unit tests
+verify parser/schema/path behavior; permanent subprocess integration tests
+exercise the actual bounded runner, child cleanup, output limits, and no-launch
+behavior. ET-002 adds actual CLI tests for command syntax, exit codes, evidence
+publication, and historical report semantics. Passing helper-function tests is
+not a substitute for subprocess evidence.
 
 Required negative cases include:
 

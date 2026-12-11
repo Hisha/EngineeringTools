@@ -41,3 +41,13 @@ Passing tests alone is not a success measure unless the tests exercise the decla
 ## Acceptance boundary
 
 A green v0.1.0 run means only that every declared mandatory check passed under its recorded conditions at that time. It does not establish test adequacy, source stability, security isolation, universal correctness, or independent acceptance. The owner reviews the assignment and evidence separately.
+
+## Current implementation checkpoint
+
+ET-000 is accepted. ET-001's strict contract loader, path validation, and
+bounded Linux command runner have permanent unit and subprocess-integration
+tests. ET-001A's focused timeout, evidence-root, pipe-error, lifecycle, and
+test-reliability corrections are implemented and verified; owner review is
+pending. There is no CLI or end-to-end verification workflow until ET-002.
+Python 3.10 compatibility remains unverified unless a Python 3.10 runtime is
+explicitly used.

@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "assignment_id": "ET001-TEST",
+  "assignment_version": "1.0",
+  "title": "Minimal valid test contract",
+  "requirements": [
+    {"id": "REQ-ONE", "description": "A valid requirement."}
+  ],
+  "checks": [
+    {
+      "id": "CHECK-ONE",
+      "description": "An exit-code-only check.",
+      "argv": ["python3", "-c", "pass"],
+      "cwd": ".",
+      "timeout_seconds": 1,
+      "expected_exit_code": 0,
+      "assertions": {
+        "stdout": {"contains": [], "not_contains": [], "regex": [], "not_regex": []},
+        "stderr": {"contains": [], "not_contains": [], "regex": [], "not_regex": []}
+      }
+    }
+  ],
+  "mappings": [
+    {"requirement_id": "REQ-ONE", "check_id": "CHECK-ONE"}
+  ]
+}

@@ -1,9 +1,17 @@
 # EngineeringTools Agent Instructions
 
-- Treat each assignment's authorized scope, protected inputs, verification requirements and owner checkpoint as controlling.
-- For ET-000, documentation/design only. Do not create implementation, executable verification code, packaging configuration or tests.
-- Preserve `assignments/ET-000/assignment.md` and `project-brief.md`; do not modify Kepler-1007, HishaFramework, global configuration, system configuration or installed software.
-- Do not install dependencies, use sudo/network, commit/push, reset/clean Git, or perform automatic cleanup.
-- Keep proposed behavior clearly distinguished from implemented behavior. Never claim the verifier exists or that a synthetic design review is a software acceptance test.
-- Maintain `assignments/ET-000/assignment-progress.md` as a concise continuity log with decisions, evidence and outstanding work; do not turn it into a large manually maintained progress database.
-- Review all authorized changes and verification evidence. Stop at each owner review gate; do not begin the next assignment without explicit authorization.
+- The active assignment's authorized scope, protected inputs, verification
+  requirements, and owner checkpoint control all work. Do not infer permission
+  to start a later assignment.
+- ET-000 is accepted and closed. ET-001 is authorized only within
+  `assignments/ET-001/assignment.md`; preserve every ET-000 file and stop at
+  ET-001's owner review checkpoint.
+- Do not modify Kepler-1007, HishaFramework, global/system configuration, or
+  installed software. Do not install dependencies, use sudo/network, perform
+  Git writes, or automatically clean up files.
+- Clearly distinguish implemented behavior from deferred design. Synthetic
+  tests are not live acceptance or independent review.
+- Maintain each active assignment's progress record with concise decisions,
+  stable requirement IDs, observed evidence, and outstanding work.
+- Review authorized changes and verification evidence. Never start the next
+  assignment before explicit owner authorization.

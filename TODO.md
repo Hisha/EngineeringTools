@@ -1,16 +1,13 @@
 # Deferred Work and Open Decisions
 
-## Owner decisions before ET-001
+## Decisions incorporated by ET-001
 
-1. Approve or revise the proposed v1 contract field names, limits, ID grammar, Python `re` semantics, and requirement/check aggregation.
-2. Approve the runner policy: minimal environment allowlist, 1 MiB per-stream output cap, 0.5-second SIGTERM grace, SIGKILL cleanup, and the residual risk of descendants escaping a process group.
-3. Approve the evidence layout, same-filesystem staging-directory rename, permissions, report integrity checks, and historical report exit codes.
-4. Decide whether an independently supplied contract digest is sufficient for initial use, or whether contract authorization must be represented through another owner-controlled process. A same-account digest is not authentication.
-5. Select an implementation-time packaging/build backend; keep it separate from the standard-library runtime dependency set.
-6. Confirm the target-root/evidence-location policy, including whether evidence outside the target tree should be mandatory (the current proposal says yes).
-7. Resolve regex resource safety before ET-001: retain Python `re` with trusted owner-authored patterns and accept its unbounded backtracking risk, or constrain/evaluate patterns with a separately bounded mechanism.
-
-These are design proposals, not silently finalized requirements. Any selected policy should be written into ET-001 before implementation.
+The owner-approved ET-001 amendments are normative in `ARCHITECTURE.md`:
+Python >=3.10, setuptools, standard-library runtime, exact schema limits and
+identifier grammar, 4 MiB default per-stream output cap, 256 MiB aggregate
+ET-002 output cap, trusted compiled Python regexes evaluated in a bounded
+ET-002 worker, environment allowlist/PATH fallback, raw contract recheck,
+existing nonoverlapping evidence root, and v1 historical outcome rules.
 
 ## Deferred beyond v0.1.0
 
@@ -31,3 +28,15 @@ These are design proposals, not silently finalized requirements. Any selected po
 - Evidence permissions and hashes do not authenticate data against the same OS account.
 - Commands and their output may expose secrets.
 - Target files may change during or after a run; comprehensive source fingerprinting is later work.
+
+## ET-002 implementation work
+
+- Add CLI entry point and `validate`, `verify`, and historical `report`.
+- Add bounded regex assertion evaluation, output assertion semantics, outcome
+  aggregation, and 256 MiB per-run aggregate capture budget.
+- Add evidence schemas, raw artifacts, integrity checks, contract recheck just
+  before publication, and atomic publication.
+- Reject BLOCKED/code 4 in v1 historical evidence; recompute assertions and
+  aggregate outcomes from evidence. An unexplained NOT_RUN is ERROR, never PASS.
+- Implement actual CLI subprocess acceptance tests; obtain independent review
+  and owner authorization before starting.
