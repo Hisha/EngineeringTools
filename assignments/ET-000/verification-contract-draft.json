@@ -1,0 +1,104 @@
+{
+  "schema_version": "1.0",
+  "assignment_id": "DEMO-001",
+  "assignment_version": "1.0",
+  "title": "Illustrative CLI verification",
+  "requirements": [
+    {
+      "id": "REQ-VALID",
+      "description": "The CLI accepts a valid input."
+    },
+    {
+      "id": "REQ-REJECT",
+      "description": "The CLI rejects an invalid input with a diagnostic."
+    },
+    {
+      "id": "REQ-CLI",
+      "description": "The CLI produces the declared outcome for each input."
+    }
+  ],
+  "checks": [
+    {
+      "id": "CHECK-VALID",
+      "description": "Valid input succeeds and prints its success marker.",
+      "argv": [
+        "python3",
+        "tools/demo.py",
+        "--value",
+        "ok"
+      ],
+      "cwd": ".",
+      "timeout_seconds": 5,
+      "expected_exit_code": 0,
+      "assertions": {
+        "stdout": {
+          "contains": [
+            "accepted"
+          ],
+          "not_contains": [],
+          "regex": [],
+          "not_regex": []
+        },
+        "stderr": {
+          "contains": [],
+          "not_contains": [],
+          "regex": [],
+          "not_regex": [
+            "Traceback"
+          ]
+        }
+      }
+    },
+    {
+      "id": "CHECK-REJECT",
+      "description": "Invalid input returns exactly 2 with a useful diagnostic.",
+      "argv": [
+        "python3",
+        "tools/demo.py",
+        "--value",
+        "invalid"
+      ],
+      "cwd": ".",
+      "timeout_seconds": 5,
+      "expected_exit_code": 2,
+      "assertions": {
+        "stdout": {
+          "contains": [],
+          "not_contains": [
+            "accepted"
+          ],
+          "regex": [],
+          "not_regex": []
+        },
+        "stderr": {
+          "contains": [
+            "invalid value"
+          ],
+          "not_contains": [],
+          "regex": [],
+          "not_regex": [
+            "Traceback"
+          ]
+        }
+      }
+    }
+  ],
+  "mappings": [
+    {
+      "requirement_id": "REQ-VALID",
+      "check_id": "CHECK-VALID"
+    },
+    {
+      "requirement_id": "REQ-REJECT",
+      "check_id": "CHECK-REJECT"
+    },
+    {
+      "requirement_id": "REQ-CLI",
+      "check_id": "CHECK-VALID"
+    },
+    {
+      "requirement_id": "REQ-CLI",
+      "check_id": "CHECK-REJECT"
+    }
+  ]
+}
