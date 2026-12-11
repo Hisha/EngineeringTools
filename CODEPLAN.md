@@ -1,6 +1,8 @@
 # Implementation and Acceptance Plan
 
-This plan is proposed only. ET-000 does not authorize implementation. Owner approval of the design and a separately scoped assignment are required before ET-001.
+This plan records the staged implementation strategy originally proposed before
+ET-001. ET-001 and ET-002 have since been separately authorized; the ET-002 MVP
+is implemented and awaits owner review. No later assignment is authorized here.
 
 ## Package boundaries
 
@@ -35,7 +37,7 @@ On any contract validation failure, no command launches. On interruption or engi
 | Assignment | Scope and acceptance gate |
 |---|---|
 | **ET-001** | Strict JSON parser/schema, path validation, Linux runner, exact exit handling and bounded timeout/output/cleanup. Permanent unit and actual subprocess integration tests. No CLI, assertion evaluation or evidence orchestration. Independent review before ET-002. |
-| **ET-002** | Stream assertions, check/requirement/run aggregation, evidence format and atomic publication, `validate`/`verify`/`report`. Full unit and actual CLI integration tests; reviewer inspects evidence from synthetic runs. |
+| **ET-002** | Implemented: stream assertions, check/requirement/run aggregation, evidence format and atomic publication, `validate`/`verify`/`report`, runnable quickstart, and permanent unit/actual CLI tests. Owner review of this evidence is the current checkpoint. |
 | **ET-003** | Repository integrity: initial/final inventories, protected artifact hashes, dirty and untracked/ignored state, hygiene and verification-generated changes. Do not reset, restore or auto-clean. |
 | **ET-004** | Assignment lifecycle: preflight/final gates, explicit prerequisites, manual owner review, approved waivers, dependencies and generated lifecycle reports. |
 | **ET-005** | Advanced regression verification, isolated fixtures and red/green evidence without unsafe repository resets; additional test framework adapters only where demonstrated necessary. |

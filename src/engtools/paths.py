@@ -1,4 +1,4 @@
-"""Root, cwd, and future evidence-root validation."""
+"""Target root, check cwd, and evidence-root validation."""
 
 from __future__ import annotations
 

@@ -29,14 +29,9 @@ existing nonoverlapping evidence root, and v1 historical outcome rules.
 - Commands and their output may expose secrets.
 - Target files may change during or after a run; comprehensive source fingerprinting is later work.
 
-## ET-002 implementation work
+## ET-002 checkpoint
 
-- Add CLI entry point and `validate`, `verify`, and historical `report`.
-- Add bounded regex assertion evaluation, output assertion semantics, outcome
-  aggregation, and 256 MiB per-run aggregate capture budget.
-- Add evidence schemas, raw artifacts, integrity checks, contract recheck just
-  before publication, and atomic publication.
-- Reject BLOCKED/code 4 in v1 historical evidence; recompute assertions and
-  aggregate outcomes from evidence. An unexplained NOT_RUN is ERROR, never PASS.
-- Implement actual CLI subprocess acceptance tests; obtain independent review
-  and owner authorization before starting.
+The v0.1.0 MVP is implemented, including the operational CLI, bounded
+assertions and aggregate capture, atomic evidence, historical reporting, a
+runnable example, and permanent CLI/integrity regression tests. ET-002 owner
+review remains required. Do not start ET-003 without explicit authorization.

@@ -44,10 +44,8 @@ A green v0.1.0 run means only that every declared mandatory check passed under i
 
 ## Current implementation checkpoint
 
-ET-000 is accepted. ET-001's strict contract loader, path validation, and
-bounded Linux command runner have permanent unit and subprocess-integration
-tests. ET-001A's focused timeout, evidence-root, pipe-error, lifecycle, and
-test-reliability corrections are implemented and verified; owner review is
-pending. There is no CLI or end-to-end verification workflow until ET-002.
-Python 3.10 compatibility remains unverified unless a Python 3.10 runtime is
-explicitly used.
+ET-000, ET-001, and ET-001A are accepted. ET-002's v0.1.0 MVP adds the
+operational CLI, assertions, derived outcomes, persistent evidence, historical
+reports, and a runnable example; implementation and regression testing are
+complete, with owner review pending. No release acceptance is claimed. Python
+3.10 compatibility remains unverified until tested on Python 3.10.

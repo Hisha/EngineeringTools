@@ -2,33 +2,31 @@
 
 ## Current checkpoint
 
-**ET-001A corrections implemented and verified — OWNER REVIEW REQUIRED.**
-ET-000 has been accepted. Contract loading, path validation, bounded
-subprocess execution, and the focused correction regressions are covered by
-the permanent suite. No CLI or evidence workflow is available before ET-002.
+**ET-002 v0.1.0 MVP implemented and regression-verified — OWNER REVIEW REQUIRED.**
+ET-000, ET-001, and ET-001A are accepted. ET-002 adds the operational CLI,
+bounded assertion evaluation and aggregate capture, persistent evidence,
+historical reporting, and a runnable pass/fail example. No release acceptance is
+claimed; stop here until owner review and explicit authorization for later work.
 
-## Environment and repository baseline
+## Environment and verification
 
 - Repository path: `/home/smithkt/git/EngineeringTools`
-- Local Python: `Python 3.14.4`
-- Local Git: `git version 2.53.0`
-- Full ET-001 suite: 92 tests passed under the required 60-second outer timeout.
-- ET-001A full suite: 98 tests passed, with 0 failures and 0 errors.
-- Python 3.10 was not available locally; compatibility remains unverified.
-- ET-001 baseline HEAD: `026c3ed6a2a07d08100c30737d370dea8b75c9c4`, branch
-  `main`; Python 3.14.4 and Git 2.53.0.
-- The two assignment input files were hashed before documentation edits; their initial hashes are recorded in `assignments/ET-000/assignment-progress.md`.
+- Local Python: `Python 3.14.4`; Python 3.10 compatibility remains unverified.
+- ET-002 full command:
+  `timeout --kill-after=5s 120s env PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src python3 -m unittest discover -s tests -v`
+- ET-002 result: 133 tests passed, 0 failures, 0 errors.
+- The documented example was run from a temporary copy: validate 0, verify/report
+  PASS 0, intentional verify/report FAIL 1. Its evidence remained external to
+  the target directory. Exact run paths and other requirement evidence are in
+  `assignments/ET-002/assignment-progress.md`.
 
-## Design checkpoint
+## Scope and trust boundary
 
-The approved design is Linux-first, Python 3.10+, standard-library runtime,
-strict versioned JSON contract, structured argv, bounded child processes,
-derived outcomes, and per-run evidence. See [ARCHITECTURE.md](ARCHITECTURE.md).
-ET-001/ET-002 implementation boundaries and outstanding work are in
-[TODO.md](TODO.md).
+The CLI executes owner-declared argv commands but is not a sandbox. Captured
+outputs may contain secrets; evidence hashes are not authentication against
+same-account tampering. Historical reports do not validate current source files
+or establish owner acceptance. Deferred lifecycle, source inventory, isolation,
+MCP/OpenCode integration, and real-project acceptance remain out of scope.
 
-## Next action
-
-Owner review of `assignments/ET-001A/review.md` is the current checkpoint.
-Do not begin ET-002 without the required independent review and explicit owner
-authorization.
+See [assignments/ET-002/review.md](assignments/ET-002/review.md) for the owner
+review package and [TODO.md](TODO.md) for deferred work.

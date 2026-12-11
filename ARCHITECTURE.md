@@ -1,6 +1,6 @@
 # EngineeringTools Architecture — v0.1.0
 
-**Status:** normative architecture accepted for ET-001, including the amendments in `assignments/ET-001/assignment.md`. ET-001A's focused core corrections and regressions are implemented; owner review remains pending. ET-001 implements only the contract loader, path validation, and bounded command runner. CLI orchestration, assertion evaluation, aggregate outcomes, persistent evidence, and reporting remain later work; examples describing those features are proposals, not implemented behavior.
+**Status:** normative v0.1.0 architecture accepted for ET-001 and ET-002 implementation. ET-001/ET-001A core behavior and the ET-002 MVP are implemented; the ET-002 owner review checkpoint remains open. This status is not release acceptance. The CLI, assertion evaluation, aggregation, persistent evidence, historical reporting, and quickstart are implemented within the boundaries below.
 
 ## 1. Actors and trust boundaries
 
@@ -116,10 +116,10 @@ Arrays and string limits above are checked before execution. Error messages iden
 1. Read and validate all contract bytes, optionally compare the raw-byte SHA-256 with an independently supplied expected digest, and resolve root/cwds before execution.
 2. Execute one check at a time. Launch argv directly with `shell=False`, `stdin=DEVNULL`, and the declared cwd. Use a new Linux process session/group per check.
 3. Use a minimal inherited environment allowlist (`PATH`, `HOME`, `LANG`, `LC_ALL`, `TMPDIR` when present); do not copy other parent variables. If `PATH` is absent, use deterministic `os.defpath`. Relative PATH entries are resolved using the child's cwd. Record environment variable names, not secret values.
-4. Capture stdout and stderr separately as raw bytes. Default bound is 4 MiB per stream; optional `output_limit_bytes` (1–67,108,864) overrides the per-stream bound independently. When a limit is exceeded, mark the check ERROR, terminate the process group, and retain no more than the bounded captured bytes. ET-002 additionally enforces an aggregate 256 MiB raw-output budget while capturing across the run; exceeding it is ERROR, never PASS.
+4. Capture stdout and stderr separately as raw bytes. Default bound is 4 MiB per stream; optional `output_limit_bytes` (1–67,108,864) overrides the per-stream bound independently. When a limit is exceeded, mark the check ERROR, terminate the process group, and retain no more than the bounded captured bytes. ET-002 additionally enforces an aggregate 256 MiB raw-output budget while capturing across the run; reaching or exceeding the aggregate budget is ERROR, never PASS.
 5. Decode captured streams as strict UTF-8 for later assertions. Invalid UTF-8 is a check ERROR; raw bytes remain available. Record exact argv, resolved cwd, environment variable names (not values), UTC start/end timestamps, monotonic duration, normal exit code or signal, raw stream bytes, error reason, and overflow/timeout/interruption flags.
 6. Compare normal process exit status to the exact expected integer. Timeout, launch error, signal termination, interruption, output overflow, decoding failure, unexpected pipe read error, or cleanup failure is never an expected-exit pass. The monotonic execution deadline starts when launch returns and remains in force through normal-exit output draining; observing a normal exit does not waive an expired deadline. On timeout, overflow, interruption, setup/read failure, or a normally exited parent with surviving group members/held pipes, send SIGTERM to the process group, allow a fixed 0.5-second grace, then SIGKILL and reap; drain/close pipes within a bounded cleanup period. A child that deliberately escapes the process group can survive; this is not a sandbox and the limitation is recorded. `KeyboardInterrupt` is cleaned up and returned as an explicit interrupted result, never success.
-7. ET-001 does not orchestrate a full run or publish evidence. ET-002 will record unstarted checks as NOT_RUN after interruption and the run as ERROR.
+7. ET-001 does not orchestrate a full run or publish evidence. ET-002 records unstarted checks as NOT_RUN after interruption and the run as ERROR.
 
 Commands can print credentials or other secrets. The runner must not echo raw captured output or environment values to diagnostics; future evidence containing output is sensitive. No automatic redaction can reliably identify secrets. The allowlist reduces but does not eliminate exposure. v0.1 does not perform executable sandboxing, network isolation, general resource controls, or secure secret redaction.
 
@@ -197,14 +197,14 @@ No command accepts shell command text. `validate` and `report` never execute con
 
 ## 7. Runtime, packaging and deferred lifecycle
 
-Target Linux first, Python >=3.10, standard-library-only runtime, and `unittest` tests. Use setuptools as build backend. Import source through `PYTHONPATH=src`. ET-001 has no CLI entry point; ET-002 adds it. Document Python 3.10 compatibility as unverified unless it is tested on Python 3.10. The build backend is packaging-time infrastructure, not a runtime dependency.
+Target Linux first, Python >=3.10, standard-library-only runtime, and `unittest` tests. Use setuptools as build backend. Import source through `PYTHONPATH=src`; the `engtools` console entry point and `python -m engtools` CLI are implemented. Python 3.10 compatibility remains unverified until tested on Python 3.10. The build backend is packaging-time infrastructure, not a runtime dependency.
 
 ET-001 implements typed preferably immutable models, strict contract parsing,
 path validation, and bounded subprocess execution with permanent unit and
 subprocess integration tests. Contract validation compiles every regex but
 launches no command. Runner revalidates cwd immediately before launch and
 returns raw execution observations without evaluating output assertions.
-Assertions, run orchestration, aggregate outcomes, persistent evidence, and
-reporting belong to ET-002.
+ET-002 adds bounded assertion evaluation, sequential orchestration, derived
+aggregate outcomes, persistent evidence, and historical reporting.
 
 No persistent progress database or incremental cache exists in v0.1. Every verify invocation executes every mandatory check afresh. Baselines, protected hashes, dirty-tree snapshots, lifecycle gates and owner waivers belong to later assignments.

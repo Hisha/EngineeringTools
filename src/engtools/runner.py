@@ -40,6 +40,7 @@ class ExecutionResult:
     error_reason: str | None
     timed_out: bool = False
     output_overflow: bool = False
+    aggregate_output_overflow: bool = False
     interrupted: bool = False
     decode_error: bool = False
 
@@ -51,6 +52,7 @@ class ExecutionResult:
             and self.error_reason is None
             and not self.timed_out
             and not self.output_overflow
+            and not self.aggregate_output_overflow
             and not self.interrupted
             and not self.decode_error
         )
@@ -60,22 +62,59 @@ class ExecutionResult:
         return type(expected) is int and self.completed_normally and self.returncode == expected
 
 
+@dataclass
+class OutputBudget:
+    """Shared raw-byte capture budget for one sequential verification run."""
+
+    limit_bytes: int
+    used_bytes: int = 0
+    exceeded: bool = False
+
+    @property
+    def remaining_bytes(self) -> int:
+        return max(0, self.limit_bytes - self.used_bytes)
+
+
 class _Capture:
-    def __init__(self, limit: int) -> None:
+    def __init__(self, limit: int, budget: OutputBudget | None = None) -> None:
         self.limit = limit
+        self.budget = budget
         self.data = bytearray()
         self.overflow = False
+        self.aggregate_overflow = False
 
     def read_size(self) -> int:
-        return min(READ_CHUNK_BYTES, self.limit - len(self.data) + 1)
+        remaining = self.limit - len(self.data)
+        if self.budget is not None:
+            remaining = min(remaining, self.budget.remaining_bytes)
+        return min(READ_CHUNK_BYTES, remaining + 1)
 
     def append(self, chunk: bytes) -> None:
-        remaining = self.limit - len(self.data)
+        stream_remaining = max(0, self.limit - len(self.data))
+        aggregate_remaining = (
+            self.budget.remaining_bytes if self.budget is not None else stream_remaining
+        )
+        remaining = min(stream_remaining, aggregate_remaining)
         if len(chunk) > remaining:
             self.data.extend(chunk[:remaining])
-            self.overflow = True
-        else:
-            self.data.extend(chunk)
+            if self.budget is not None:
+                self.budget.used_bytes += remaining
+                if aggregate_remaining <= stream_remaining:
+                    self.aggregate_overflow = True
+                    self.budget.exceeded = True
+            if stream_remaining <= aggregate_remaining:
+                self.overflow = True
+            return
+        self.data.extend(chunk)
+        if self.budget is not None:
+            self.budget.used_bytes += len(chunk)
+            if self.budget.used_bytes >= self.budget.limit_bytes:
+                self.aggregate_overflow = True
+                self.budget.exceeded = True
+
+    @property
+    def exceeded(self) -> bool:
+        return self.overflow or self.aggregate_overflow
 
 
 class _PipeReadError(Exception):
@@ -333,6 +372,7 @@ def _make_result(
     *,
     timed_out: bool = False,
     interrupted: bool = False,
+    aggregate_output_overflow: bool = False,
     deadline: float | None = None,
 ) -> ExecutionResult:
     ended_mono = time.monotonic()
@@ -376,12 +416,18 @@ def _make_result(
         error_reason=reason,
         timed_out=timed_out,
         output_overflow=overflow,
+        aggregate_output_overflow=aggregate_output_overflow,
         interrupted=interrupted,
         decode_error=decode_error,
     )
 
 
-def run_check(check: Check, root: str | os.PathLike[str]) -> ExecutionResult:
+def run_check(
+    check: Check,
+    root: str | os.PathLike[str],
+    *,
+    output_budget: OutputBudget | None = None,
+) -> ExecutionResult:
     """Run one validated check with bounded capture and process-group cleanup.
 
     The monotonic execution deadline begins when Popen returns and includes
@@ -395,12 +441,14 @@ def run_check(check: Check, root: str | os.PathLike[str]) -> ExecutionResult:
         "stdout": _Capture(
             DEFAULT_OUTPUT_LIMIT_BYTES
             if check.output_limit_bytes is None
-            else check.output_limit_bytes
+            else check.output_limit_bytes,
+            output_budget,
         ),
         "stderr": _Capture(
             DEFAULT_OUTPUT_LIMIT_BYTES
             if check.output_limit_bytes is None
-            else check.output_limit_bytes
+            else check.output_limit_bytes,
+            output_budget,
         ),
     }
 
@@ -511,8 +559,11 @@ def run_check(check: Check, root: str | os.PathLike[str]) -> ExecutionResult:
                         cleanup_after_error()
                         break
                     made_progress = _drain_ready(selector, active_streams, captures)
-                    if captures["stdout"].overflow or captures["stderr"].overflow:
-                        error_reasons.append("output_limit_exceeded")
+                    if captures["stdout"].exceeded or captures["stderr"].exceeded:
+                        if output_budget is not None and output_budget.exceeded:
+                            error_reasons.append("aggregate_output_budget_exceeded")
+                        else:
+                            error_reasons.append("output_limit_exceeded")
                         cleanup_after_error()
                         break
                     if time.monotonic() >= deadline:
@@ -522,7 +573,7 @@ def run_check(check: Check, root: str | os.PathLike[str]) -> ExecutionResult:
                         break
                     if not made_progress:
                         break
-                if timed_out or captures["stdout"].overflow or captures["stderr"].overflow:
+                if timed_out or captures["stdout"].exceeded or captures["stderr"].exceeded:
                     break
                 if time.monotonic() >= deadline:
                     timed_out = True
@@ -545,15 +596,21 @@ def run_check(check: Check, root: str | os.PathLike[str]) -> ExecutionResult:
                     cleanup_after_error()
                 break
 
-            if captures["stdout"].overflow or captures["stderr"].overflow:
-                error_reasons.append("output_limit_exceeded")
+            if captures["stdout"].exceeded or captures["stderr"].exceeded:
+                if output_budget is not None and output_budget.exceeded:
+                    error_reasons.append("aggregate_output_budget_exceeded")
+                else:
+                    error_reasons.append("output_limit_exceeded")
                 cleanup_after_error()
                 break
 
             remaining = deadline - time.monotonic()
             _drain_ready(selector, active_streams, captures, wait=min(0.05, remaining))
-            if captures["stdout"].overflow or captures["stderr"].overflow:
-                error_reasons.append("output_limit_exceeded")
+            if captures["stdout"].exceeded or captures["stderr"].exceeded:
+                if output_budget is not None and output_budget.exceeded:
+                    error_reasons.append("aggregate_output_budget_exceeded")
+                else:
+                    error_reasons.append("output_limit_exceeded")
                 cleanup_after_error()
                 break
     except KeyboardInterrupt:
@@ -607,6 +664,9 @@ def run_check(check: Check, root: str | os.PathLike[str]) -> ExecutionResult:
         error_reasons,
         timed_out=timed_out,
         interrupted=interrupted,
+        aggregate_output_overflow=any(
+            capture.aggregate_overflow for capture in captures.values()
+        ),
         deadline=deadline,
     )
 
@@ -614,5 +674,6 @@ def run_check(check: Check, root: str | os.PathLike[str]) -> ExecutionResult:
 __all__ = [
     "ENVIRONMENT_ALLOWLIST",
     "ExecutionResult",
+    "OutputBudget",
     "run_check",
 ]

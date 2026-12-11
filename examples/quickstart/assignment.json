@@ -1,0 +1,56 @@
+{
+  "schema_version": "1.0",
+  "assignment_id": "DEMO",
+  "assignment_version": "0.1",
+  "title": "EngineeringTools quickstart",
+  "requirements": [
+    {
+      "id": "OUTPUT",
+      "description": "The example emits its expected success marker."
+    },
+    {
+      "id": "EXIT",
+      "description": "The example exits with the declared status."
+    }
+  ],
+  "checks": [
+    {
+      "id": "DEMO_CHECK",
+      "description": "Run the local demonstration program.",
+      "argv": [
+        "python3",
+        "demo_check.py",
+        "pass"
+      ],
+      "cwd": ".",
+      "timeout_seconds": 5,
+      "expected_exit_code": 0,
+      "assertions": {
+        "stdout": {
+          "contains": [
+            "demo-ok"
+          ],
+          "not_contains": [],
+          "regex": [],
+          "not_regex": []
+        },
+        "stderr": {
+          "contains": [],
+          "not_contains": [],
+          "regex": [],
+          "not_regex": []
+        }
+      }
+    }
+  ],
+  "mappings": [
+    {
+      "requirement_id": "OUTPUT",
+      "check_id": "DEMO_CHECK"
+    },
+    {
+      "requirement_id": "EXIT",
+      "check_id": "DEMO_CHECK"
+    }
+  ]
+}
