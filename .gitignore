@@ -14,3 +14,8 @@ dist/
 # Editor/OS noise
 .DS_Store
 *~
+
+# Local agent sessions
+/sessions/
+/session-*.md
+.opencode/sessions/
